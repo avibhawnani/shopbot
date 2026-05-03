@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ShopBot — The AI brain for India's shop owners</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0A0A08;
+  --bg2: #111110;
+  --bg3: #181816;
+  --bg4: #1E1E1C;
+  --border: rgba(255,255,255,0.07);
+  --border2: rgba(255,255,255,0.13);
+  --text: #F0EDE6;
+  --text2: #9A9890;
+  --text3: #5A5856;
+  --accent: #C8F060;
+  --accent2: #A8D040;
+  --accent-dim: rgba(200,240,96,0.1);
+  --accent-dim2: rgba(200,240,96,0.06);
+  --serif: 'DM Serif Display', serif;
+  --sans: 'DM Sans', sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --radius: 8px;
+  --radius-lg: 14px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 16px;
+  line-height: 1.7;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── NOISE TEXTURE OVERLAY ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+  opacity: 0.025;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+/* ── LAYOUT ── */
+.container { max-width: 1080px; margin: 0 auto; padding: 0 32px; }
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  padding: 20px 0;
+  border-bottom: 1px solid transparent;
+  transition: border-color 0.3s, background 0.3s;
+}
+nav.scrolled {
+  background: rgba(10,10,8,0.92);
+  border-color: var(--border);
+  backdrop-filter: blur(16px);
+}
+.nav-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+}
+.logo-mark {
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo-mark svg { width: 18px; height: 18px; }
+.logo-text {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--text2);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 400;
+  transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--text); }
+.nav-cta {
+  background: var(--accent);
+  color: #0A0A08 !important;
+  padding: 8px 18px;
+  border-radius: var(--radius);
+  font-weight: 500 !important;
+  font-size: 14px !important;
+  transition: background 0.2s, transform 0.15s !important;
+}
+.nav-cta:hover { background: var(--accent2) !important; transform: translateY(-1px); }
+
+/* ── HERO ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 120px 0 80px;
+  position: relative;
+}
+.hero-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 40%, black 30%, transparent 100%);
+  pointer-events: none;
+}
+.hero-glow {
+  position: absolute;
+  top: 20%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 600px;
+  height: 300px;
+  background: radial-gradient(ellipse, rgba(200,240,96,0.08) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-content { position: relative; z-index: 1; }
+.hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(200,240,96,0.2);
+  border-radius: 100px;
+  padding: 6px 14px;
+  margin-bottom: 32px;
+  animation: fadeUp 0.6s ease both;
+}
+.hero-eyebrow-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: pulse 2s ease infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+.hero-eyebrow span {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.hero-title {
+  font-family: var(--serif);
+  font-size: clamp(48px, 7vw, 88px);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 12px;
+  animation: fadeUp 0.6s 0.1s ease both;
+}
+.hero-title em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-title-line2 {
+  color: var(--text2);
+}
+.hero-sub {
+  font-size: 18px;
+  color: var(--text2);
+  font-weight: 300;
+  max-width: 520px;
+  margin: 24px 0 48px;
+  line-height: 1.65;
+  animation: fadeUp 0.6s 0.2s ease both;
+}
+.hero-sub strong { color: var(--text); font-weight: 500; }
+
+/* ── STAT ROW ── */
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  margin-bottom: 56px;
+  animation: fadeUp 0.6s 0.25s ease both;
+}
+.hero-stat-divider {
+  width: 1px;
+  background: var(--border2);
+  height: 40px;
+  align-self: center;
+}
+.stat-num {
+  font-family: var(--serif);
+  font-size: 28px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.stat-lbl {
+  font-size: 12px;
+  color: var(--text3);
+  margin-top: 2px;
+}
+
+/* ── WAITLIST FORM ── */
+.waitlist-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 480px;
+  animation: fadeUp 0.6s 0.3s ease both;
+}
+.form-row {
+  display: flex;
+  gap: 10px;
+}
+.form-input {
+  flex: 1;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  font-family: var(--sans);
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.form-input::placeholder { color: var(--text3); }
+.form-input:focus {
+  border-color: rgba(200,240,96,0.4);
+  background: var(--bg4);
+}
+.form-btn {
+  background: var(--accent);
+  color: #0A0A08;
+  border: none;
+  border-radius: var(--radius);
+  padding: 14px 24px;
+  font-family: var(--sans);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.2s, transform 0.15s;
+}
+.form-btn:hover { background: var(--accent2); transform: translateY(-1px); }
+.form-btn:active { transform: translateY(0); }
+.form-note {
+  font-size: 12px;
+  color: var(--text3);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.form-note svg { flex-shrink: 0; }
+
+/* ── SUCCESS STATE ── */
+.form-success {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(200,240,96,0.25);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  max-width: 480px;
+}
+.form-success.show { display: flex; }
+.form-success-icon {
+  width: 32px;
+  height: 32px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.form-success-text { font-size: 14px; color: var(--text); }
+.form-success-text strong { color: var(--accent); }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── SCROLL INDICATOR ── */
+.scroll-hint {
+  position: absolute;
+  bottom: 40px;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  animation: fadeUp 0.6s 0.5s ease both;
+}
+.scroll-hint span { font-size: 12px; color: var(--text3); }
+.scroll-line {
+  width: 40px;
+  height: 1px;
+  background: var(--border2);
+}
+
+/* ── SECTION COMMON ── */
+section { padding: 100px 0; }
+.section-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+.section-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  margin-bottom: 16px;
+}
+.section-title em { font-style: italic; color: var(--accent); }
+.section-sub {
+  font-size: 16px;
+  color: var(--text2);
+  font-weight: 300;
+  max-width: 520px;
+  line-height: 1.65;
+}
+
+/* ── PROBLEM SECTION ── */
+.problem-section { border-top: 1px solid var(--border); }
+.problem-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 64px;
+}
+.problem-facts { display: flex; flex-direction: column; gap: 24px; }
+.problem-fact {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 24px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.2s, background 0.2s;
+}
+.problem-fact:hover {
+  border-color: var(--border2);
+  background: var(--bg3);
+}
+.problem-fact-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+.icon-red { background: rgba(255,80,80,0.12); }
+.icon-amber { background: rgba(255,180,60,0.12); }
+.icon-blue { background: rgba(80,160,255,0.12); }
+.problem-fact h3 {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.problem-fact p { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+.problem-visual {
+  position: relative;
+}
+.notebook-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  position: relative;
+  overflow: hidden;
+}
+.notebook-card::before {
+  content: 'The old way';
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.notebook-lines { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.nb-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.nb-line:last-child { border-bottom: none; }
+.nb-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+}
+.nb-text { font-size: 13px; color: var(--text2); line-height: 1.4; }
+.nb-cross {
+  margin-left: auto;
+  font-size: 11px;
+  color: rgba(255,80,80,0.6);
+  font-family: var(--mono);
+}
+.vs-arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 16px 0;
+  gap: 12px;
+  color: var(--text3);
+  font-size: 12px;
+  font-family: var(--mono);
+}
+.shopbot-preview {
+  background: var(--bg2);
+  border: 1px solid rgba(200,240,96,0.2);
+  border-radius: var(--radius-lg);
+  padding: 20px;
+  position: relative;
+}
+.shopbot-preview::before {
+  content: 'ShopBot';
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.wa-bubble-wrap { display: flex; flex-direction: column; gap: 8px; }
+.wa-out {
+  align-self: flex-end;
+  background: #1e3a20;
+  border-radius: 12px 12px 2px 12px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #b8e6bc;
+  max-width: 80%;
+  line-height: 1.5;
+}
+.wa-in {
+  align-self: flex-start;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-radius: 12px 12px 12px 2px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--text);
+  max-width: 85%;
+  line-height: 1.6;
+  border-left: 2px solid var(--accent);
+}
+.wa-in strong { color: var(--accent); }
+.wa-time { font-size: 10px; color: var(--text3); margin-top: 3px; text-align: right; }
+
+/* ── HOW IT WORKS ── */
+.how-section { border-top: 1px solid var(--border); }
+.steps-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 64px;
+  background: var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.step-card {
+  background: var(--bg2);
+  padding: 36px 28px;
+  position: relative;
+  transition: background 0.2s;
+}
+.step-card:hover { background: var(--bg3); }
+.step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  margin-bottom: 20px;
+}
+.step-icon {
+  width: 48px;
+  height: 48px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(200,240,96,0.15);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+  font-size: 22px;
+}
+.step-card h3 {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 10px;
+  line-height: 1.3;
+}
+.step-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.step-card .step-example {
+  margin-top: 16px;
+  padding: 12px;
+  background: var(--bg4);
+  border-radius: var(--radius);
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  line-height: 1.6;
+  border-left: 2px solid var(--accent);
+}
+.step-card .step-example .ex-in { color: var(--text2); }
+.step-card .step-example .ex-out { color: var(--accent); }
+
+/* ── FEATURES ── */
+.features-section { border-top: 1px solid var(--border); }
+.features-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 64px;
+  align-items: end;
+  margin-bottom: 64px;
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  background: var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.feature-card {
+  background: var(--bg2);
+  padding: 28px;
+  transition: background 0.2s;
+  position: relative;
+}
+.feature-card:hover { background: var(--bg3); }
+.feature-card.featured {
+  background: var(--accent-dim2);
+  border: 1px solid rgba(200,240,96,0.12);
+}
+.feature-tag {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--accent);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+.feature-emoji { font-size: 24px; margin-bottom: 12px; display: block; }
+.feature-card h3 {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 8px;
+  line-height: 1.3;
+}
+.feature-card p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+.feature-badge {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--text3);
+  background: var(--bg4);
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-family: var(--mono);
+}
+.feature-badge.mvp { color: var(--accent); background: var(--accent-dim); }
+
+/* ── CHAT DEMO ── */
+.demo-section { border-top: 1px solid var(--border); }
+.demo-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+  align-items: center;
+  margin-top: 64px;
+}
+.chat-phone {
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 24px;
+  padding: 20px;
+  max-width: 320px;
+  margin: 0 auto;
+}
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
+}
+.chat-avatar {
+  width: 36px;
+  height: 36px;
+  background: var(--accent);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  flex-shrink: 0;
+}
+.chat-info { flex: 1; }
+.chat-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.chat-status { font-size: 11px; color: var(--accent); }
+.chat-messages { display: flex; flex-direction: column; gap: 10px; }
+.msg-out {
+  align-self: flex-end;
+  background: #1a3d1c;
+  border-radius: 14px 14px 2px 14px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: #c8f0c8;
+  max-width: 85%;
+  line-height: 1.5;
+}
+.msg-in {
+  align-self: flex-start;
+  background: var(--bg3);
+  border: 1px solid var(--border2);
+  border-left: 2px solid var(--accent);
+  border-radius: 14px 14px 14px 2px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--text);
+  max-width: 90%;
+  line-height: 1.6;
+}
+.msg-in .bot-label { font-size: 10px; color: var(--accent); font-weight: 500; margin-bottom: 4px; font-family: var(--mono); letter-spacing: 0.05em; }
+.msg-time { font-size: 10px; color: var(--text3); margin-top: 4px; text-align: right; }
+.msg-tick { color: var(--accent); }
+
+.demo-right { display: flex; flex-direction: column; gap: 28px; }
+.demo-point {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.demo-point-icon {
+  width: 36px;
+  height: 36px;
+  background: var(--accent-dim);
+  border: 1px solid rgba(200,240,96,0.15);
+  border-radius: var(--radius);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 16px;
+}
+.demo-point h3 { font-size: 15px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.demo-point p { font-size: 13px; color: var(--text2); line-height: 1.55; }
+
+/* ── PHASES ── */
+.phases-section { border-top: 1px solid var(--border); }
+.phases-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  margin-top: 64px;
+  background: var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.phase-card {
+  background: var(--bg2);
+  padding: 36px 28px;
+  position: relative;
+  transition: background 0.2s;
+}
+.phase-card:hover { background: var(--bg3); }
+.phase-card.active {
+  background: var(--accent-dim2);
+}
+.phase-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text3);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+}
+.phase-card.active .phase-label { color: var(--accent); }
+.phase-card h3 {
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--text);
+  margin-bottom: 6px;
+  font-family: var(--serif);
+}
+.phase-timeline {
+  font-size: 12px;
+  color: var(--text3);
+  margin-bottom: 20px;
+  font-family: var(--mono);
+}
+.phase-card.active .phase-timeline { color: var(--accent); }
+.phase-features { display: flex; flex-direction: column; gap: 8px; }
+.phase-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--text2);
+  line-height: 1.4;
+}
+.phase-feature-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text3);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+.phase-card.active .phase-feature-dot { background: var(--accent); }
+.phase-card.active .phase-feature { color: var(--text); }
+.phase-rev {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+  color: var(--text3);
+}
+.phase-rev strong { color: var(--accent); font-size: 15px; }
+.phase-locked {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  font-size: 14px;
+  opacity: 0.3;
+}
+
+/* ── TRACTION ── */
+.traction-section { border-top: 1px solid var(--border); }
+.traction-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2px;
+  margin-top: 64px;
+  background: var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+}
+.traction-card {
+  background: var(--bg2);
+  padding: 32px 24px;
+  text-align: center;
+}
+.traction-num {
+  font-family: var(--serif);
+  font-size: 36px;
+  color: var(--accent);
+  letter-spacing: -0.02em;
+  display: block;
+  margin-bottom: 6px;
+}
+.traction-lbl { font-size: 13px; color: var(--text2); line-height: 1.45; }
+.traction-sub { font-size: 11px; color: var(--text3); margin-top: 4px; }
+
+/* ── WAITLIST BOTTOM ── */
+.waitlist-section {
+  border-top: 1px solid var(--border);
+  text-align: center;
+  padding: 120px 0;
+  position: relative;
+  overflow: hidden;
+}
+.waitlist-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 400px;
+  background: radial-gradient(ellipse, rgba(200,240,96,0.05) 0%, transparent 70%);
+  pointer-events: none;
+}
+.waitlist-section .section-title { margin-bottom: 12px; }
+.waitlist-section .section-sub {
+  margin: 0 auto 48px;
+  text-align: center;
+  max-width: 460px;
+}
+.waitlist-form-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+.form-row-center {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+.waitlist-guarantee {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 24px;
+}
+.guarantee-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text3);
+}
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 40px 0;
+}
+.footer-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.footer-left { display: flex; align-items: center; gap: 12px; }
+.footer-copy { font-size: 13px; color: var(--text3); }
+.footer-built {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+  letter-spacing: 0.05em;
+}
+.footer-built span { color: var(--accent); }
+
+/* ── SCROLL ANIMATIONS ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(32px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* ── RESPONSIVE ── */
+@media (max-width: 768px) {
+  .container { padding: 0 20px; }
+  .nav-links { display: none; }
+  .hero { padding: 100px 0 60px; }
+  .form-row { flex-direction: column; }
+  .hero-stats { flex-direction: column; gap: 16px; }
+  .hero-stat-divider { display: none; }
+  .problem-grid { grid-template-columns: 1fr; }
+  .steps-grid { grid-template-columns: 1fr; }
+  .features-header { grid-template-columns: 1fr; gap: 24px; }
+  .features-grid { grid-template-columns: 1fr; }
+  .demo-container { grid-template-columns: 1fr; }
+  .phases-row { grid-template-columns: 1fr; }
+  .traction-grid { grid-template-columns: 1fr 1fr; }
+  .form-row-center { flex-direction: column; }
+  .waitlist-guarantee { flex-direction: column; gap: 10px; }
+  .footer-inner { flex-direction: column; gap: 16px; text-align: center; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="container">
+    <div class="nav-inner">
+      <a class="logo" href="#">
+        <div class="logo-mark">
+          <svg viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3 4C3 3.44772 3.44772 3 4 3H14C14.5523 3 15 3.44772 15 4V11C15 11.5523 14.5523 12 14 12H10L7 15V12H4C3.44772 12 3 11.5523 3 11V4Z" fill="#0A0A08"/>
+            <path d="M6 7H9M6 9.5H11" stroke="#C8F060" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <span class="logo-text">ShopBot</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#phases">Roadmap</a></li>
+        <li><a href="#waitlist" class="nav-cta">Join waitlist</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-grid"></div>
+  <div class="hero-glow"></div>
+  <div class="container">
+    <div class="hero-content">
+      <div class="hero-eyebrow">
+        <div class="hero-eyebrow-dot"></div>
+        <span>Now in early access · Kanpur, UP</span>
+      </div>
+      <h1 class="hero-title">
+        Your shop's<br>
+        <em>AI brain</em><br>
+        <span class="hero-title-line2">on WhatsApp.</span>
+      </h1>
+      <p class="hero-sub">
+        <strong>Log sales. Track stock. Get daily reports.</strong> All in Hindi — via WhatsApp. No app to download, no dashboard to learn. Just text the way you already do.
+      </p>
+      <div class="hero-stats">
+        <div>
+          <div class="stat-num">65M</div>
+          <div class="stat-lbl">Indian shops have<br>no digital ops tool</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div>
+          <div class="stat-num">₹0</div>
+          <div class="stat-lbl">Cost to validate<br>with your first shop</div>
+        </div>
+        <div class="hero-stat-divider"></div>
+        <div>
+          <div class="stat-num">1 chat</div>
+          <div class="stat-lbl">Replaces notebook,<br>memory & mental load</div>
+        </div>
+      </div>
+      <div class="waitlist-form" id="hero-form">
+        <div class="form-row">
+          <input class="form-input" id="hero-email" type="email" placeholder="Your email" />
+          <input class="form-input" id="hero-wa" type="tel" placeholder="WhatsApp number" style="max-width:160px" />
+          <button class="form-btn" onclick="submitForm('hero')">Join waitlist →</button>
+        </div>
+        <div class="form-note">
+          <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1L7.5 4.5L11 5L8.5 7.5L9 11L6 9.5L3 11L3.5 7.5L1 5L4.5 4.5L6 1Z" stroke="#5A5856" stroke-width="1" stroke-linejoin="round"/></svg>
+          Free 14-day trial · No credit card · Cancel anytime
+        </div>
+      </div>
+      <div class="form-success" id="hero-success">
+        <div class="form-success-icon">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 4.5" stroke="#0A0A08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="form-success-text">You're on the list! We'll reach you on WhatsApp when ShopBot opens in your city. <strong>Jai Hind 🇮🇳</strong></div>
+      </div>
+    </div>
+    <div class="scroll-hint">
+      <div class="scroll-line"></div>
+      <span>Scroll to explore</span>
+    </div>
+  </div>
+</section>
+
+<!-- PROBLEM -->
+<section class="problem-section" id="problem">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// The problem</div>
+      <h2 class="section-title">India's shops run on<br><em>memory and notebooks.</em></h2>
+      <p class="section-sub">65 million shop owners track everything in their head — until they can't. Stock runs out. Sales go untracked. Revenue is a guess.</p>
+    </div>
+    <div class="problem-grid">
+      <div class="problem-facts reveal">
+        <div class="problem-fact">
+          <div class="problem-fact-icon icon-red">📒</div>
+          <div>
+            <h3>No sales tracking</h3>
+            <p>Most shop owners know their day's revenue only when they count the cash drawer at night. No itemised record. No trend visibility.</p>
+          </div>
+        </div>
+        <div class="problem-fact">
+          <div class="problem-fact-icon icon-amber">📦</div>
+          <div>
+            <h3>Stock is a mental burden</h3>
+            <p>"Kitna bacha hai?" is answered by walking to the shelf. Products run out without warning. Reorder decisions are gut-feel guesses.</p>
+          </div>
+        </div>
+        <div class="problem-fact">
+          <div class="problem-fact-icon icon-blue">🏦</div>
+          <div>
+            <h3>Invisible to credit systems</h3>
+            <p>Shop owners are CIBIL ghosts — no formal transaction trail means no working capital loans, even for shops with years of steady revenue.</p>
+          </div>
+        </div>
+      </div>
+      <div class="problem-visual reveal reveal-delay-2">
+        <div class="notebook-card">
+          <p style="font-size:13px;color:var(--text3);margin-bottom:12px">Today's reality in most shops</p>
+          <div class="notebook-lines">
+            <div class="nb-line">
+              <div class="nb-dot"></div>
+              <span class="nb-text">Lakme lipstick — 3 becha</span>
+              <span class="nb-cross">no price logged</span>
+            </div>
+            <div class="nb-line">
+              <div class="nb-dot"></div>
+              <span class="nb-text">Pond's cream — stock?</span>
+              <span class="nb-cross">no count</span>
+            </div>
+            <div class="nb-line">
+              <div class="nb-dot"></div>
+              <span class="nb-text">Aaj kitna hua?</span>
+              <span class="nb-cross">guess karo</span>
+            </div>
+            <div class="nb-line">
+              <div class="nb-dot"></div>
+              <span class="nb-text">Loan chahiye distributor se</span>
+              <span class="nb-cross">no credit history</span>
+            </div>
+          </div>
+        </div>
+        <div class="vs-arrow">
+          <div style="flex:1;height:1px;background:var(--border2)"></div>
+          <span style="font-family:var(--mono);font-size:11px;color:var(--accent)">ShopBot changes this</span>
+          <div style="flex:1;height:1px;background:var(--border2)"></div>
+        </div>
+        <div class="shopbot-preview">
+          <div class="wa-bubble-wrap">
+            <div class="wa-out">becha 3 Lakme lipstick 180 wali 🙏<div class="wa-time">11:34 AM ✓✓</div></div>
+            <div class="wa-in">
+              <div style="font-size:10px;color:var(--accent);font-family:var(--mono);margin-bottom:4px">SHOPBOT</div>
+              ✓ Sale logged<br>
+              Lakme Lipstick × 3 = <strong>₹540</strong><br>
+              Stock left: 14 pcs<br>
+              ⚠️ Pond's cream — sirf 3 bacha
+              <div class="wa-time">11:34 AM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// How it works</div>
+      <h2 class="section-title">Three things.<br><em>One WhatsApp number.</em></h2>
+      <p class="section-sub">No app download. No training required. Text or voice note in Hindi — ShopBot handles the rest.</p>
+    </div>
+    <div class="steps-grid reveal">
+      <div class="step-card">
+        <div class="step-num">01 —</div>
+        <div class="step-icon">🗣️</div>
+        <h3>Log a sale in seconds</h3>
+        <p>Text or voice note in Hindi, Hinglish, or English. ShopBot parses it, logs the sale, updates inventory, and confirms — all in under 3 seconds.</p>
+        <div class="step-example">
+          <div class="ex-in">You: "becha 3 Lakme lipstick 180 wali"</div>
+          <div class="ex-out">Bot: ✓ ₹540 logged · 14 pcs left</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02 —</div>
+        <div class="step-icon">📊</div>
+        <h3>Ask anything about your shop</h3>
+        <p>Your shop's entire inventory is one message away. Ask about any product, category, or day — and get an instant, accurate reply.</p>
+        <div class="step-example">
+          <div class="ex-in">You: "kitna bacha Nivea ka?"</div>
+          <div class="ex-out">Bot: Cream 4 · Lotion 2⚠️ · Facewash 11</div>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03 —</div>
+        <div class="step-icon">🌙</div>
+        <h3>Daily report at 9pm — automatic</h3>
+        <p>Every evening, ShopBot sends your day's P&amp;L without you asking. Total revenue, top sellers, and low stock alerts — in one WhatsApp message.</p>
+        <div class="step-example">
+          <div class="ex-out">Today: ₹3,240 · 18 sales · Reorder: Pond's</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="container">
+    <div class="features-header reveal">
+      <div>
+        <div class="section-label">// MVP features</div>
+        <h2 class="section-title">Everything your shop needs.<br><em>Nothing it doesn't.</em></h2>
+      </div>
+      <p class="section-sub" style="align-self:end">Phase 1 is ruthlessly scoped to the 11 features that create a daily habit — and nothing more. No bloat. No complexity.</p>
+    </div>
+    <div class="features-grid reveal">
+      <div class="feature-card featured">
+        <span class="feature-tag">// core · mvp</span>
+        <span class="feature-emoji">🗣️</span>
+        <h3>Hindi voice + text sale logging</h3>
+        <p>Send a voice note or text in Hindi. ShopBot parses it with AI — handles typos, Hinglish, and product nicknames like "safed wali" or "woh badi Lakme".</p>
+        <span class="feature-badge mvp">Phase 1</span>
+      </div>
+      <div class="feature-card featured">
+        <span class="feature-tag">// core · mvp</span>
+        <span class="feature-emoji">📦</span>
+        <h3>Live inventory tracking</h3>
+        <p>Every sale auto-decrements stock. Every restock auto-increments. Ask about any product anytime and get an instant, accurate count.</p>
+        <span class="feature-badge mvp">Phase 1</span>
+      </div>
+      <div class="feature-card featured">
+        <span class="feature-tag">// retention engine</span>
+        <span class="feature-emoji">🌙</span>
+        <h3>Daily 9pm P&L summary</h3>
+        <p>Auto-sent every evening without you asking. Total revenue, number of sales, top-selling product, and low stock warnings in one clean message.</p>
+        <span class="feature-badge mvp">Phase 1</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-tag">// smart</span>
+        <span class="feature-emoji">🧠</span>
+        <h3>Self-learning product catalog</h3>
+        <p>New product mentioned? ShopBot asks for price once, remembers forever. The catalog builds itself through normal daily use — zero manual setup.</p>
+        <span class="feature-badge mvp">Phase 1</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-tag">// proactive</span>
+        <span class="feature-emoji">⚠️</span>
+        <h3>Proactive low stock alerts</h3>
+        <p>When any product drops below your threshold, ShopBot warns you in the same message as the sale — before you run out, not after.</p>
+        <span class="feature-badge mvp">Phase 1</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-tag">// safety</span>
+        <span class="feature-emoji">↩️</span>
+        <h3>Instant undo</h3>
+        <p>Made a mistake? Say "galat tha" and the last sale reverses — stock restored, record corrected. No data ever deleted, full audit trail kept.</p>
+        <span class="feature-badge mvp">Phase 1</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-tag">// coming soon</span>
+        <span class="feature-emoji">🌐</span>
+        <h3>Auto-generated storefront</h3>
+        <p>After 4 weeks, your catalog is complete. ShopBot auto-generates shopbot.in/your-shop — a live catalogue your customers can browse and order from.</p>
+        <span class="feature-badge">Phase 2</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-tag">// coming soon</span>
+        <span class="feature-emoji">📈</span>
+        <h3>AI reorder predictions</h3>
+        <p>After 3 months of data: "Based on last month, Nivea Lotion will run out in 8 days — reorder 24 units?" Powered by your own sales history.</p>
+        <span class="feature-badge">Phase 3</span>
+      </div>
+      <div class="feature-card">
+        <span class="feature-tag">// future</span>
+        <span class="feature-emoji">💳</span>
+        <h3>Working capital loans</h3>
+        <p>6 months of clean transaction data becomes a credit profile. ShopBot connects you to NBFC partners who can offer ₹50K–5L working capital.</p>
+        <span class="feature-badge">Phase 3</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO / CONVERSATION -->
+<section class="demo-section" id="demo">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// See it in action</div>
+      <h2 class="section-title">A full day with<br><em>ShopBot.</em></h2>
+    </div>
+    <div class="demo-container">
+      <div class="reveal">
+        <div class="chat-phone">
+          <div class="chat-header">
+            <div class="chat-avatar">🤖</div>
+            <div class="chat-info">
+              <div class="chat-name">ShopBot</div>
+              <div class="chat-status">● Online · Always available</div>
+            </div>
+          </div>
+          <div class="chat-messages">
+            <div class="msg-out">becha 3 Lakme lipstick 180 wali, 2 Pond's cream 120 wali<div class="msg-time">11:34 AM <span class="msg-tick">✓✓</span></div></div>
+            <div class="msg-in">
+              <div class="bot-label">SHOPBOT</div>
+              ✓ Sale logged<br><br>
+              Lakme Lipstick × 3 = ₹540<br>
+              Pond's Cream × 2 = ₹240<br>
+              Total: <strong style="color:var(--accent)">₹780</strong><br><br>
+              ⚠️ Pond's Cream — sirf 6 bacha
+              <div class="msg-time">11:34 AM</div>
+            </div>
+            <div class="msg-out">kitna bacha Nivea ka?<div class="msg-time">4:02 PM <span class="msg-tick">✓✓</span></div></div>
+            <div class="msg-in">
+              <div class="bot-label">SHOPBOT</div>
+              Nivea stock:<br>
+              • Cream 100ml — 4 pcs<br>
+              • Body Lotion — <strong style="color:#ffaa44">2 pcs ⚠️</strong><br>
+              • Men Facewash — 11 pcs
+              <div class="msg-time">4:02 PM</div>
+            </div>
+            <div class="msg-in" style="margin-top:4px">
+              <div class="bot-label">SHOPBOT · 9:00 PM AUTO</div>
+              <strong style="color:var(--accent)">Aaj ka hisaab</strong><br><br>
+              Bikri: <strong style="color:var(--accent)">₹3,240</strong> · 18 sales<br>
+              Best: Lakme Lipstick (9 pcs)<br><br>
+              ⚠️ Reorder karo:<br>
+              Pond's Cream — 6 pcs<br>
+              Nivea Lotion — 2 pcs<br><br>
+              Kal bhi accha karo 💪
+              <div class="msg-time">9:00 PM</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="demo-right reveal reveal-delay-2">
+        <div class="demo-point">
+          <div class="demo-point-icon">🇮🇳</div>
+          <div>
+            <h3>Hindi-first, Hinglish-native</h3>
+            <p>ShopBot understands how shop owners actually speak. "Badi wali," "safed cream," "woh Lakme" — it figures it out.</p>
+          </div>
+        </div>
+        <div class="demo-point">
+          <div class="demo-point-icon">⚡</div>
+          <div>
+            <h3>3-second response, always</h3>
+            <p>Sale logged, stock updated, and reply sent before the next customer walks in. Powered by Claude AI for near-instant parsing.</p>
+          </div>
+        </div>
+        <div class="demo-point">
+          <div class="demo-point-icon">🔒</div>
+          <div>
+            <h3>Your data, always accurate</h3>
+            <p>Every message is stored. Every sale is logged with timestamp. Full audit trail — so when you need proof, the record is there.</p>
+          </div>
+        </div>
+        <div class="demo-point">
+          <div class="demo-point-icon">📱</div>
+          <div>
+            <h3>Zero new behavior required</h3>
+            <p>You already use WhatsApp 4 hours a day. ShopBot lives inside that habit — no app install, no login, no dashboard.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHASES -->
+<section class="phases-section" id="phases">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// Roadmap</div>
+      <h2 class="section-title">From ops brain<br>to <em>shop OS.</em></h2>
+      <p class="section-sub">Phase 1 ships in 8 weeks. Every phase builds on the data from the last. This is not three products — it's one compounding platform.</p>
+    </div>
+    <div class="phases-row reveal">
+      <div class="phase-card active">
+        <div class="phase-label">Phase 1 · Now building</div>
+        <h3>AI Ops Brain</h3>
+        <div class="phase-timeline">Weeks 1–8 · MVP</div>
+        <div class="phase-features">
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Sale logging via text + voice</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Live stock check</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Restock logging</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Proactive low stock alerts</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Daily 9pm P&L summary</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Self-learning product catalog</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Undo + correction flow</div>
+        </div>
+        <div class="phase-rev">Revenue: <strong>₹299–499</strong>/shop/month</div>
+      </div>
+      <div class="phase-card">
+        <span class="phase-locked">🔒</span>
+        <div class="phase-label">Phase 2 · Month 4+</div>
+        <h3>Storefront + Ordering</h3>
+        <div class="phase-timeline">Auto-built from Phase 1 data</div>
+        <div class="phase-features">
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Auto catalogue website</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>shopbot.in/your-shop</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Customer ordering via link</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Order alerts to owner</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Confirm / reject in one tap</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Product photos via WhatsApp</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Web dashboard (read-only)</div>
+        </div>
+        <div class="phase-rev">Revenue: <strong>+₹299</strong>/month add-on</div>
+      </div>
+      <div class="phase-card">
+        <span class="phase-locked">🔒</span>
+        <div class="phase-label">Phase 3 · Month 10+</div>
+        <h3>Intelligence + Credit</h3>
+        <div class="phase-timeline">Data becomes money</div>
+        <div class="phase-features">
+          <div class="phase-feature"><div class="phase-feature-dot"></div>AI reorder predictions</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Demand forecasting</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>UPI credit profile</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Working capital loans via NBFC</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Wholesale price intelligence</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Seasonal trend alerts</div>
+          <div class="phase-feature"><div class="phase-feature-dot"></div>Multi-staff per shop</div>
+        </div>
+        <div class="phase-rev">Revenue: <strong>2–3%</strong> loan origination</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRACTION / NUMBERS -->
+<section class="traction-section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">// The opportunity</div>
+      <h2 class="section-title">Why India.<br><em>Why now.</em></h2>
+    </div>
+    <div class="traction-grid reveal">
+      <div class="traction-card">
+        <span class="traction-num">65M</span>
+        <div class="traction-lbl">Unincorporated shops in India with no digital ops tool</div>
+        <div class="traction-sub">Source: MSME Census</div>
+      </div>
+      <div class="traction-card">
+        <span class="traction-num">4M</span>
+        <div class="traction-lbl">Addressable shops in Uttar Pradesh alone</div>
+        <div class="traction-sub">Starting in Kanpur</div>
+      </div>
+      <div class="traction-card">
+        <span class="traction-num">96%</span>
+        <div class="traction-lbl">Gross margin per shop at ₹299/month pricing</div>
+        <div class="traction-sub">~₹12 infra cost per shop</div>
+      </div>
+      <div class="traction-card">
+        <span class="traction-num">₹0</span>
+        <div class="traction-lbl">No equivalent WhatsApp-native AI ops tool exists today</div>
+        <div class="traction-sub">Zero direct competition</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BOTTOM WAITLIST -->
+<section class="waitlist-section" id="waitlist">
+  <div class="container">
+    <div class="section-label">// Early access</div>
+    <h2 class="section-title">Be the first shop<br>in your city on <em>ShopBot.</em></h2>
+    <p class="section-sub">We're rolling out city by city, starting with Kanpur. Join the waitlist and get 3 months free when we launch in your area.</p>
+    <div class="waitlist-form-center" id="bottom-form">
+      <div class="form-row-center">
+        <input class="form-input" id="bottom-email" type="email" placeholder="Your email address" style="flex:1" />
+        <input class="form-input" id="bottom-wa" type="tel" placeholder="+91 WhatsApp" style="max-width:160px" />
+      </div>
+      <button class="form-btn" style="width:100%;padding:16px" onclick="submitForm('bottom')">Join the waitlist — it's free →</button>
+      <div class="form-note" style="justify-content:center">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M6 1a5 5 0 1 0 0 10A5 5 0 0 0 6 1zm0 4.5a.5.5 0 0 1 1 0v2a.5.5 0 0 1-1 0v-2zm.5-1.75a.75.75 0 1 1 0-1.5.75.75 0 0 1 0 1.5z" fill="#5A5856"/></svg>
+        We'll contact you on WhatsApp directly. No spam, ever.
+      </div>
+    </div>
+    <div class="form-success" id="bottom-success" style="max-width:480px;margin:0 auto">
+      <div class="form-success-icon">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8L6.5 11.5L13 4.5" stroke="#0A0A08" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="form-success-text">You're on the list. We'll reach out on WhatsApp soon. <strong>Welcome to ShopBot 🚀</strong></div>
+    </div>
+    <div class="waitlist-guarantee">
+      <div class="guarantee-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1L8.5 5H13L9.5 7.5L11 11.5L7 9L3 11.5L4.5 7.5L1 5H5.5L7 1Z" stroke="#5A5856" stroke-width="1" stroke-linejoin="round"/></svg>
+        Free 14-day trial
+      </div>
+      <div class="guarantee-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7L5.5 10.5L12 3.5" stroke="#5A5856" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        No credit card required
+      </div>
+      <div class="guarantee-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="7" cy="7" r="5.5" stroke="#5A5856" stroke-width="1"/><path d="M7 4.5v3l2 1" stroke="#5A5856" stroke-width="1" stroke-linecap="round"/></svg>
+        Cancel anytime
+      </div>
+      <div class="guarantee-item">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 1.5C4 1.5 2 3.5 2 6c0 3.5 5 7 5 7s5-3.5 5-7c0-2.5-2-4.5-5-4.5z" stroke="#5A5856" stroke-width="1"/></svg>
+        Starting in Kanpur, UP
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <div class="logo-mark" style="width:24px;height:24px;border-radius:6px">
+          <svg viewBox="0 0 18 18" fill="none" width="13" height="13"><path d="M3 4C3 3.44772 3.44772 3 4 3H14C14.5523 3 15 3.44772 15 4V11C15 11.5523 14.5523 12 14 12H10L7 15V12H4C3.44772 12 3 11.5523 3 11V4Z" fill="#0A0A08"/><path d="M6 7H9M6 9.5H11" stroke="#C8F060" stroke-width="1.5" stroke-linecap="round"/></svg>
+        </div>
+        <span class="footer-copy">© 2026 ShopBot. Built for Bharat.</span>
+      </div>
+      <div class="footer-built">Built by <span>Avi</span> · Kanpur, UP 🇮🇳</div>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Nav scroll effect
+const nav = document.getElementById('nav');
+window.addEventListener('scroll', () => {
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// Form submission
+function submitForm(prefix) {
+  const email = document.getElementById(prefix + '-email').value;
+  const wa = document.getElementById(prefix + '-wa').value;
+  if (!email || !email.includes('@')) {
+    document.getElementById(prefix + '-email').style.borderColor = 'rgba(255,80,80,0.5)';
+    setTimeout(() => document.getElementById(prefix + '-email').style.borderColor = '', 2000);
+    return;
+  }
+  // Hide form, show success
+  document.getElementById(prefix + '-form').style.display = 'none';
+  document.getElementById(prefix + '-success').classList.add('show');
+  // Log to console (replace with actual API call)
+  console.log('Waitlist signup:', { email, whatsapp: wa, source: prefix, timestamp: new Date().toISOString() });
+}
+
+// Smooth scroll for nav links
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+</body>
+</html>
